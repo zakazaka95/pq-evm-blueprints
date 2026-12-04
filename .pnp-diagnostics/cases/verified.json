@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "ready": true,
+  "policyVersion": 6,
+  "repository": "MuncleUscles/verified-ethereum",
+  "head": "a183832f1832940ce704e15ca805888d0b74b68e",
+  "base": "ebfcea304b1df7fc6c8aeead86ab220ab1c65444",
+  "protocolCommit": "a2a28236abd2f4f91cd637333a4c75b36e625b31",
+  "policy": {
+    "repository": "MuncleUscles/verified-ethereum",
+    "commit": "d3671c3f4c2642883d24d02bafebeb042d06486c",
+    "path": ".open-math/open-policy.json",
+    "sha256": "a1caf2bcbd789eb796166c64dc213152786c9abe7b344162778ce2fe3a91bfca"
+  },
+  "artifact": {
+    "repository": "zakazaka95/verified-ethereum",
+    "commit": "a183832f1832940ce704e15ca805888d0b74b68e",
+    "path": "research/artifacts/eip8298-causal-bal.json",
+    "sha256": "77ec7f083a701235c8256533cf3a67f3c9a6c5e889fac33f8dee99bba1253019"
+  },
+  "dependencies": []
+}

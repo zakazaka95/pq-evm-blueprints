@@ -32,7 +32,7 @@ def require(condition, message):
 
 
 def load_case(name):
-    require(name in ('blueprint', 'keccak'), 'Choose a reviewed diagnostic case')
+    require(name in ('blueprint', 'keccak', 'verified'), 'Choose a reviewed diagnostic case')
     case = json.loads((HERE / 'cases' / (name + '.json')).read_text())
     require(case.get('ready') is True, 'Case needs root review of all immutable input pins before running')
     require(case.get('schemaVersion') == 1 and case.get('policyVersion') in PINS,
@@ -206,7 +206,7 @@ def run(case, protocol, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--case', required=True, choices=['blueprint', 'keccak'])
+    parser.add_argument('--case', required=True, choices=['blueprint', 'keccak', 'verified'])
     parser.add_argument('--describe', action='store_true')
     parser.add_argument('--protocol', type=Path)
     parser.add_argument('--output', type=Path)
