@@ -130,13 +130,15 @@ def run(case, protocol, output):
         (inputs / 'dependencies.json').write_text(json.dumps({'version': 1, 'artifacts': artifacts}, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
         proxy = work / 'proxy'
         proxy.mkdir()
-        shutil.copyfile(HERE / 'docker-proxy.py', proxy / 'docker')
+        selected_proxy = 'docker-proxy-instrumented.py' if case.get('compilerProgressDiagnostics') is True else 'docker-proxy.py'
+        shutil.copyfile(HERE / selected_proxy, proxy / 'docker')
         (proxy / 'docker').chmod(0o755)
         stage_logs = output / 'stages'
         stage_logs.mkdir()
         diagnostic_env = {**environment, 'PATH': str(proxy) + os.pathsep + environment['PATH'],
                           'TRUSTED_LEAN_IMAGE': image, 'PNP_REAL_DOCKER': real_docker,
-                          'PNP_DIAGNOSTIC_LOG_DIR': str(stage_logs)}
+                          'PNP_DIAGNOSTIC_LOG_DIR': str(stage_logs),
+                          'PNP_DIAGNOSTIC_BASE_PROXY': str(HERE / 'docker-proxy.py')}
         arguments = [sys.executable, '-B', str(protocol / 'scripts' / 'verify_open.py'),
                      '--bundle', str(inputs / 'candidate.json'), '--dependencies', str(inputs / 'dependencies.json'),
                      '--policy', str(inputs / 'policy.json'), '--policy-hash', case['policy']['sha256'],

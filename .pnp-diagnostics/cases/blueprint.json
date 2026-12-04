@@ -30,5 +30,6 @@
         "sha256": "4b0de359f036c73564765d6b99b9fea4e882fc196a181079010b6fa0e80a1f9d"
       }
     }
-  ]
+  ],
+  "compilerProgressDiagnostics": true
 }

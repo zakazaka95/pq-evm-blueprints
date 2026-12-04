@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pnp-fork-diagnostic
+  group: pnp-blueprint-instrumented
   cancel-in-progress: false
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        case: [keccak, verified]
+        case: [blueprint]
     env:
       DIAGNOSTIC_CASE: ${{ matrix.case }}
     steps:
@@ -45,7 +45,7 @@ jobs:
           ref: ${{ steps.plan.outputs.protocol_commit }}
           path: protocol
           persist-credentials: false
-      - name: Run unchanged pinned validator with Docker stderr copies
+      - name: Diagnose compiler progress (not official proof evidence)
         run: >-
           python3 helper/.pnp-diagnostics/run-diagnostic.py
           --case "$DIAGNOSTIC_CASE"
