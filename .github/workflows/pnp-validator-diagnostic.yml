@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pnp-blueprint-instrumented
+  group: pnp-verified-diagnostic
   cancel-in-progress: false
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        case: [blueprint]
+        case: [verified]
     env:
       DIAGNOSTIC_CASE: ${{ matrix.case }}
     steps:
@@ -45,7 +45,7 @@ jobs:
           ref: ${{ steps.plan.outputs.protocol_commit }}
           path: protocol
           persist-credentials: false
-      - name: Diagnose compiler progress (not official proof evidence)
+      - name: Run pinned validator diagnostic
         run: >-
           python3 helper/.pnp-diagnostics/run-diagnostic.py
           --case "$DIAGNOSTIC_CASE"

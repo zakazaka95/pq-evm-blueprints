@@ -3,7 +3,7 @@
   "ready": true,
   "policyVersion": 6,
   "repository": "MuncleUscles/verified-ethereum",
-  "head": "a183832f1832940ce704e15ca805888d0b74b68e",
+  "head": "93604ed9c06132a14ec75bdb0e1bf4f9f61c26e0",
   "base": "ebfcea304b1df7fc6c8aeead86ab220ab1c65444",
   "protocolCommit": "a2a28236abd2f4f91cd637333a4c75b36e625b31",
   "policy": {
@@ -14,9 +14,9 @@
   },
   "artifact": {
     "repository": "zakazaka95/verified-ethereum",
-    "commit": "a183832f1832940ce704e15ca805888d0b74b68e",
+    "commit": "93604ed9c06132a14ec75bdb0e1bf4f9f61c26e0",
     "path": "research/artifacts/eip8298-causal-bal.json",
-    "sha256": "77ec7f083a701235c8256533cf3a67f3c9a6c5e889fac33f8dee99bba1253019"
+    "sha256": "0c302409653a285822700710b63fa1d4ba3f0ee6edb93fa3d87e4b067e0da14d"
   },
   "dependencies": []
 }
