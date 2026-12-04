@@ -3,7 +3,7 @@
   "ready": true,
   "policyVersion": 7,
   "repository": "MuncleUscles/pq-evm-blueprints",
-  "head": "022f2c2a666f7b76de8c00b66817b74721fb6e8e",
+  "head": "dba6712be103b19124d7644cf0daa1e130f25d78",
   "base": "e6a8c07cfcb71228261184fd890228c18c0a9f30",
   "protocolCommit": "20d4440eff75def39d638b2137382fc80233df3e",
   "referenceClientCommit": "e48e360c59536e557e36bd38bb22077cc2b20d60",
@@ -15,9 +15,9 @@
   },
   "artifact": {
     "repository": "zakazaka95/pq-evm-blueprints",
-    "commit": "022f2c2a666f7b76de8c00b66817b74721fb6e8e",
+    "commit": "dba6712be103b19124d7644cf0daa1e130f25d78",
     "path": "research/artifacts/fp5-swar-packed-add-sub.json",
-    "sha256": "edf89378eaab949af98c26f4c98bfb366badec7834a20bf29f02485662701548"
+    "sha256": "80994932cbb3d9289d12baf4ae05b289cc173357697f829ffe02eddd0a32307a"
   },
   "dependencies": [
     {
