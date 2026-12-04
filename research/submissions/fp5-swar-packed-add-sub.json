@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact packed KoalaBear5 SWAR addition and subtraction using pinned EVM word operations",
+  "claim": "The selected PackedFp5.result states a representation refinement for the actual fp5Add/fp5Sub expressions in LeanPcs8288Verifier.sol. For two lists of exactly five canonical KoalaBear limbs (< P = 2130706433), pack = sum_i limb_i*2^(32*i), evaluated using pinned EthLib EVM ADD/SUB/MUL/AND/SHR on U256, equals the packing of the five corresponding modular limb sums/differences. It includes canonical output limbs and pointwise ZMod P addition/subtraction meaning. The proof separates exact radix arithmetic, absence of inter-limb carry/borrow, extraction of each correction bit by AND with SIGN5 then SHR 31, and modulo-2^256 word lifting. P5, BIAS5 and SIGN5 are the concrete five-lane packed constants of the contract. Known scalar canonical and field facts from credited PR #7 are proved locally with explicit attribution; those facts are not claimed as new arithmetic. The selected theorem and pinned EVM expressions are unchanged by this proof-closure choice.",
+  "novelty": "PR #7 proves natural-number per-limb reduction and fp5Mul polynomial-evaluation identities. Its own limitations and native verdict explicitly exclude packed-lane bitwise equivalence and absence of cross-lane interference. This contribution addresses that representation gap for add/sub: it proves the whole packed correction word, including the high-bit mask and shift, exactly reduces all five lanes and preserves the canonical representation under actual pinned U256 instruction semantics. It does not repeat PR #7 multiplication, quintic irreducibility, field construction or any claimed gas improvement. This is a formalization/integration result, not discovery of a new modular arithmetic algorithm.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/8f6376a0903a9d4f0aceab00003e4175e8260da1/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Exact source of fp5Add/fp5Sub at lines 221-231 and constants P5/BIAS5/SIGN5 at lines 21-23. The expression and packing conventions are transcribed, not claimed original."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7",
+      "relationship": "Credited prior scalar work pr-7-7c409471d769-af2139ca6349, bundle 4b0de359f036c73564765d6b99b9fea4e882fc196a181079010b6fa0e80a1f9d. It proves lane canonicality and ZMod meaning and its native verdict identifies the packed-bitwise gap. This variant adapts its short known scalar proof locally rather than importing its whole selected multiplication/ring certificate. No originality or additional merit is claimed for those scalar facts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Evm/Instructions/Arithmetic.lean",
+      "relationship": "Pinned actual U256 ADD, SUB and MUL semantics are imported directly. BitVec.ofNat lifting and subtraction bounds explicitly relate natural packing to modulo-2^256 EVM arithmetic."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Evm/Instructions/Bitwise.lean",
+      "relationship": "Pinned actual U256 AND and SHR semantics are imported directly. Radix-block division proves exact correction-bit extraction, rather than stipulating a per-lane mask."
+    }
+  ],
+  "research_direction": "Close the packed-lane bitwise and cross-lane-interference gap in the KoalaBear5 EVM verifier arithmetic baseline.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/8f6376a0903a9d4f0aceab00003e4175e8260da1/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "Pinned LeanPcs8288Verifier packed field arithmetic baseline",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Source of the concrete constants, exact word expression and canonical five-limb representation. This contribution formalizes their bitwise packing behavior.",
+        "priority_evidence": "Baseline main commit 8f6376a0903a9d4f0aceab00003e4175e8260da1 was inspected before selecting the theorem."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7",
+        "title": "Credited scalar KoalaBear5 field arithmetic",
+        "authors": [
+          "Contributors credited in pq-evm-blueprints PR #7"
+        ],
+        "relationship": "The known scalar lane proof is adapted locally with explicit source ID/hash attribution in code and this record. The artifact declares no formal proof dependency, and does not import the unrelated multiplication/ring certificate. The new work remains packed mask/shift and U256 representation refinement.",
+        "priority_evidence": "Native latest-final get verified status credited and exact artifact SHA-256 4b0de359f036c73564765d6b99b9fea4e882fc196a181079010b6fa0e80a1f9d on 2026-12-04."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Evm/Instructions/Bitwise.lean",
+        "title": "Pinned EthLib EVM word semantics",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Direct imports of Arithmetic and Bitwise use actual U256 instruction results, rather than an independently stipulated opcode model. Upstream is CC0-1.0.",
+        "priority_evidence": "Track-approved upstream commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Read current main AGENTS/README/policy/config for post-quantum-signatures and pq-evm-blueprints. Enumerated every native ledger ID page (57 registered signature records in two pages; three blueprint records in one page) and reconciled them with complete fresh public evidence indices (51 credited signature entries; three credited blueprint entries, no missing registered ID). Read all open research PR titles (33 signature; two blueprint), all three blueprint submissions/artifacts, and the exact PR #7 native verdict. The open blueprint PRs concern prior fp5 arithmetic and a retired wallet KECCAK scratchpad; no complete packed add/sub refinement was found in this bounded search. This is not an exhaustive global novelty claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fp5-swar-packed-add-sub.json",
+    "reproduce": "Use the track-pinned Policy v7 tools to format/check both files, then hosted pnp preflight for Lean 4.36 and all six independent kernels before signing. The self-contained proof variant has no imported research bundles; its EthLib and Mathlib import list is unchanged."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0ec9902A59b5a19132d2C4F82599868698Ccec67",
+    "contributions": "Prepared by zakazaka95 with OpenAI Codex assistance. Adapts the published contract expressions and imports actual pinned EthLib operations; develops radix packing, bit-mask extraction, carry/borrow bounds and word-level refinement proofs. Known scalar facts and their short reduction argument are explicitly credited to PR #7, ID pr-7-7c409471d769-af2139ca6349, bundle 4b0de359f036c73564765d6b99b9fea4e882fc196a181079010b6fa0e80a1f9d, and are not claimed original."
+  },
+  "limitations": "This proves expression-level U256 representation conformance, not compiled Solidity/Yul bytecode, interpreter stack execution, gas, fp5Mul/fp5Scale, inverses, full WHIR verifier correctness or cryptographic/security-bit bounds. Inputs must contain exactly five canonical limbs and therefore have zero unused high 96 bits. It does not justify arbitrary noncanonical EVM words. No performance improvement is claimed. The source has not been executed on the host; format/static checks and hosted Lean/six-kernel preflight are required before treating the theorem as verified. This self-contained proof variant has not yet been tested by Lean or the six-kernel pipeline. Removing the whole-bundle dependency changes proof closure only, not the selected mathematical statement, pinned EVM definitions or imported modules."
+}
