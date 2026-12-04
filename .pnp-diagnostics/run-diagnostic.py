@@ -127,7 +127,7 @@ def run(case, protocol, output):
             target.write_bytes(data)
             artifacts.append({'id': dependency['id'], 'bundle_hash': bundle_hash,
                               'artifact_hash': bundle_hash, 'path': str(target)})
-        (inputs / 'dependencies.json').write_text(json.dumps({'version': 1, 'artifacts': artifacts}) + '\n')
+        (inputs / 'dependencies.json').write_text(json.dumps({'version': 1, 'artifacts': artifacts}, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
         proxy = work / 'proxy'
         proxy.mkdir()
         shutil.copyfile(HERE / 'docker-proxy.py', proxy / 'docker')
