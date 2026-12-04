@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "ready": true,
+  "policyVersion": 6,
+  "repository": "MuncleUscles/keccak-proving",
+  "head": "a002a309123a2c6bbf0b5aebccec1a3a71c8e189",
+  "base": "0dda644df954ea72d9e98c8db35a4ef4eb864d5d",
+  "protocolCommit": "a2a28236abd2f4f91cd637333a4c75b36e625b31",
+  "policy": {
+    "repository": "MuncleUscles/keccak-proving",
+    "commit": "c9c630fb1e32c33456f1092f263bb058d24a6cc0",
+    "path": ".open-math/open-policy.json",
+    "sha256": "2016e8845a707e5d6fe5c01ae59dd43fc9eb2e1cc675aaae92accdd8bb7f8722"
+  },
+  "artifact": {
+    "repository": "zakazaka95/keccak-proving",
+    "commit": "a002a309123a2c6bbf0b5aebccec1a3a71c8e189",
+    "path": "research/artifacts/parallel-full-keccak-lower.json",
+    "sha256": "7f5a7f200a30ef52520724c8d087c4cd2b5ff194bfa93277673d99bf5e0c73fd"
+  },
+  "dependencies": [
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "bundleHash": "4977dc73308c7cfc0d8f4bc71ae59ba0841c5a0ac64d364b365c83858a3ade35",
+      "artifact": {
+        "repository": "MuncleUscles/keccak-proving",
+        "commit": "0dda644df954ea72d9e98c8db35a4ef4eb864d5d",
+        "path": "research/artifacts/keccak-f1600-and-circuit.json",
+        "sha256": "4977dc73308c7cfc0d8f4bc71ae59ba0841c5a0ac64d364b365c83858a3ade35"
+      }
+    },
+    {
+      "id": "pr-19-f80dc2b950c2-d6c4de0693d7",
+      "bundleHash": "8acc5465a4ff941616a876a0bb1c71ec9bb60af02bcf91cdc318cc2931583357",
+      "artifact": {
+        "repository": "MuncleUscles/keccak-proving",
+        "commit": "0dda644df954ea72d9e98c8db35a4ef4eb864d5d",
+        "path": "research/artifacts/full-keccak-rank-certificate.json",
+        "sha256": "8acc5465a4ff941616a876a0bb1c71ec9bb60af02bcf91cdc318cc2931583357"
+      }
+    }
+  ]
+}

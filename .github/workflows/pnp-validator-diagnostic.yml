@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      DIAGNOSTIC_CASE: blueprint
+      DIAGNOSTIC_CASE: keccak
     steps:
       - name: Read only the reviewed diagnostic helper files
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
