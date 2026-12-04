@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "ready": true,
+  "policyVersion": 7,
+  "repository": "MuncleUscles/pq-evm-blueprints",
+  "head": "022f2c2a666f7b76de8c00b66817b74721fb6e8e",
+  "base": "e6a8c07cfcb71228261184fd890228c18c0a9f30",
+  "protocolCommit": "20d4440eff75def39d638b2137382fc80233df3e",
+  "referenceClientCommit": "e48e360c59536e557e36bd38bb22077cc2b20d60",
+  "policy": {
+    "repository": "MuncleUscles/pq-evm-blueprints",
+    "commit": "8f6376a0903a9d4f0aceab00003e4175e8260da1",
+    "path": ".open-math/open-policy.json",
+    "sha256": "8349556fd9f8a5d61b48bf9bd1ed0604230ecf10564ccca318a6d2383c311d0a"
+  },
+  "artifact": {
+    "repository": "zakazaka95/pq-evm-blueprints",
+    "commit": "022f2c2a666f7b76de8c00b66817b74721fb6e8e",
+    "path": "research/artifacts/fp5-swar-packed-add-sub.json",
+    "sha256": "edf89378eaab949af98c26f4c98bfb366badec7834a20bf29f02485662701548"
+  },
+  "dependencies": [
+    {
+      "id": "pr-7-7c409471d769-af2139ca6349",
+      "bundleHash": "4b0de359f036c73564765d6b99b9fea4e882fc196a181079010b6fa0e80a1f9d",
+      "artifact": {
+        "repository": "MuncleUscles/pq-evm-blueprints",
+        "commit": "e6a8c07cfcb71228261184fd890228c18c0a9f30",
+        "path": "research/artifacts/koalabear5-fp5-compact.json",
+        "sha256": "4b0de359f036c73564765d6b99b9fea4e882fc196a181079010b6fa0e80a1f9d"
+      }
+    }
+  ]
+}

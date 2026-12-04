@@ -1,0 +1,51 @@
+name: PNP validator diagnostic (fork only)
+run-name: PNP diagnostic (no claim or contribution credit)
+
+on:
+  # New dispatch workflows require default-branch registration. This restricted
+  # helper-branch trigger avoids any default-branch mutation.
+  push:
+    branches: [diagnostics/pnp-validator]
+    paths: [.github/workflows/pnp-validator-diagnostic.yml, .pnp-diagnostics/**]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pnp-fork-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  diagnostic:
+    if: github.repository_owner == 'zakazaka95' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      DIAGNOSTIC_CASE: blueprint
+    steps:
+      - name: Read only the reviewed diagnostic helper files
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: helper
+          sparse-checkout: .pnp-diagnostics
+          persist-credentials: false
+      - name: Select the fixed public verifier pin
+        id: plan
+        run: python3 helper/.pnp-diagnostics/run-diagnostic.py --case "$DIAGNOSTIC_CASE" --describe >> "$GITHUB_OUTPUT"
+      - name: Read the exact reviewed PNP validator
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/pnp.fun
+          ref: ${{ steps.plan.outputs.protocol_commit }}
+          path: protocol
+          persist-credentials: false
+      - name: Run unchanged pinned validator with Docker stderr copies
+        run: >-
+          python3 helper/.pnp-diagnostics/run-diagnostic.py
+          --case "$DIAGNOSTIC_CASE"
+          --protocol "$GITHUB_WORKSPACE/protocol"
+          --output "$GITHUB_WORKSPACE/diagnostic-logs"
+      - name: Show original stderr and phase exit metadata in console only
+        if: always()
+        run: python3 helper/.pnp-diagnostics/show-logs.py "$GITHUB_WORKSPACE/diagnostic-logs"
