@@ -14,6 +14,55 @@ import re
 import sys
 
 
+def mark_borrow_steps(source):
+    start = source.index('theorem borrow_nat ')
+    end = source.index('\ntheorem reduction_decompose ', start)
+    block = source[start:end]
+    emitted = []
+    for line in block.splitlines():
+        label = None
+        if line.startswith('  have '):
+            label = 'before ' + line.strip().split()[1]
+        elif line == '  calc':
+            label = 'before finalcalc'
+        elif line == '    calc':
+            label = 'hmasked before calc'
+        elif line.strip() == 'intro q hq':
+            label = 'hq before intro'
+        elif line.strip().startswith('obtain '):
+            label = 'hq before mem_map obtain'
+        elif line.strip().startswith('exact (flag_facts'):
+            label = 'hq before flag_facts'
+        elif line.strip().startswith('simpa only [hl]'):
+            label = 'hp before pack_add_const'
+        elif line.strip().startswith('simpa only [List.length_map'):
+            label = 'hmask before mask_pack'
+        elif line.strip() == 'simp only [List.map_map]':
+            label = 'he before map_map'
+        elif line.strip() == 'apply List.map_congr_left':
+            label = 'he before map_congr_left'
+        elif line.strip() == 'intro x hx':
+            label = 'he before intro'
+        elif line.strip().startswith('exact single_sign_bit'):
+            label = 'he before single_sign_bit'
+        elif line.startswith('      simpa only [Nat.zero_add'):
+            label = 'finalcalc before exact division'
+        if label:
+            indent = line[:len(line) - len(line.lstrip())]
+            emitted.append(indent + 'run_tac do IO.eprintln ' + json.dumps('PNP-DIAG borrow_nat ' + label))
+        emitted.append(line)
+    block = '\n'.join(emitted) + '\n'
+    # These are terms inside calc, so their markers belong in a tiny by proof.
+    block = block.replace(':=\n        congrArg (fun n : Nat => n &&& pack (List.replicate 5 S)) hp.symm',
+        ':= by\n        run_tac do IO.eprintln "PNP-DIAG borrow_nat hmasked hp congrArg"\n        exact congrArg (fun n : Nat => n &&& pack (List.replicate 5 S)) hp.symm')
+    for term, label in [('hmask', 'hmasked mask equality'), ('congrArg pack he', 'hmasked map equality'),
+                        ('pack_scale (xs.map flag) S', 'hscale')]:
+        block = block.replace(' := ' + term + '\n', ' := by\n        run_tac do IO.eprintln "PNP-DIAG borrow_nat ' + label + '"\n        exact ' + term + '\n')
+    block = block.replace(':= congrArg (fun n : Nat => n / S) hmasked',
+        ':= by\n      run_tac do IO.eprintln "PNP-DIAG borrow_nat final division congrArg"\n      exact congrArg (fun n : Nat => n / S) hmasked')
+    return source[:start] + block + source[end:]
+
+
 def instrument(arguments):
     args = list(arguments)
     if not args or args[0] != 'run':
@@ -34,7 +83,7 @@ def instrument(arguments):
     original = (inputs / 'Candidate.lean').read_bytes()
     if not 0 < len(original) <= 524288:
         raise ValueError('Bounded assembled source required')
-    source = original.decode('utf-8')
+    source = mark_borrow_steps(original.decode('utf-8'))
     source_lines = source.splitlines()
     last_import = max(i for i, line in enumerate(source_lines) if line.startswith('import '))
     declaration = re.compile(r'^\s*(?:@\[[^\n]*\]\s*)*(?:noncomputable\s+)?'
@@ -65,6 +114,7 @@ def instrument(arguments):
     diagnostic_compile = diagnostic_compile.replace('/input/Candidate.lean', '/input/diagnostic/Candidate.lean')
     # Diagnostic only: Lake resolves the same environment, then stdbuf disables
     # libc buffering on the original Lean executable. No extra compile/warmup.
+    diagnostic_compile = diagnostic_compile.replace('--trust=0 ', '--trust=0 -DstderrAsMessages=false ')
     lean_arguments = diagnostic_compile.removeprefix('lake env lean ').removesuffix(' >&2')
     startup = ('if ! command -v stdbuf >/dev/null; then '
                'printf "%s\n" "PNP-DIAG ERROR stdbuf unavailable" >&2; exit 127; fi; '
