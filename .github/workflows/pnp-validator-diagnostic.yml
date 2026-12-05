@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pnp-targeted-compiler-diagnostics
+  group: pnp-blueprint-phase-only
   cancel-in-progress: false
 
 jobs:
@@ -26,8 +26,6 @@ jobs:
       matrix:
         include:
           - case: blueprint
-            runner: run-diagnostic.py
-          - case: keccak
             runner: run-diagnostic.py
     env:
       DIAGNOSTIC_CASE: ${{ matrix.case }}
@@ -49,7 +47,7 @@ jobs:
           ref: ${{ steps.plan.outputs.protocol_commit }}
           path: protocol
           persist-credentials: false
-      - name: Diagnose compiler progress (not official proof evidence)
+      - name: Log original compiler and exporter phases
         run: >-
           python3 helper/.pnp-diagnostics/${{ matrix.runner }}
           --case "$DIAGNOSTIC_CASE"

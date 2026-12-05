@@ -130,7 +130,7 @@ def run(case, protocol, output):
         (inputs / 'dependencies.json').write_text(json.dumps({'version': 1, 'artifacts': artifacts}, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
         proxy = work / 'proxy'
         proxy.mkdir()
-        selected_proxy = 'docker-proxy-instrumented.py' if case.get('compilerProgressDiagnostics') is True else 'docker-proxy.py'
+        selected_proxy = 'docker-proxy-phases.py' if case.get('compilerPhaseOnlyDiagnostics') is True else ('docker-proxy-instrumented.py' if case.get('compilerProgressDiagnostics') is True else 'docker-proxy.py')
         shutil.copyfile(HERE / selected_proxy, proxy / 'docker')
         (proxy / 'docker').chmod(0o755)
         stage_logs = output / 'stages'
