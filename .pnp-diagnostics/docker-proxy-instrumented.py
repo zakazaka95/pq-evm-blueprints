@@ -63,6 +63,14 @@ def instrument(arguments):
     (target / 'Candidate.lean').chmod(0o444)
     diagnostic_compile = original_compile.replace('--root=/input ', '--root=/input/diagnostic ')
     diagnostic_compile = diagnostic_compile.replace('/input/Candidate.lean', '/input/diagnostic/Candidate.lean')
+    # Diagnostic only: Lake resolves the same environment, then stdbuf disables
+    # libc buffering on the original Lean executable. No extra compile/warmup.
+    lean_arguments = diagnostic_compile.removeprefix('lake env lean ').removesuffix(' >&2')
+    startup = ('if ! command -v stdbuf >/dev/null; then '
+               'printf "%s\n" "PNP-DIAG ERROR stdbuf unavailable" >&2; exit 127; fi; '
+               'printf "%s\n" "PNP-DIAG PHASE LAKE_ENV_READY" >&2; '
+               'exec stdbuf -o0 -e0 /opt/lean/bin/lean ' + lean_arguments)
+    diagnostic_compile = "lake env sh -eu -c '" + startup + "' >&2"
     metadata = f'PNP-DIAG instrumented original={hashlib.sha256(original).hexdigest()} markers={count} async=false'
     banner = "printf '%s\\n' '" + metadata + "' >&2"
     args[-1] = '\n'.join([lines[0], banner,

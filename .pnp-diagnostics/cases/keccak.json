@@ -3,7 +3,7 @@
   "ready": true,
   "policyVersion": 6,
   "repository": "MuncleUscles/keccak-proving",
-  "head": "a002a309123a2c6bbf0b5aebccec1a3a71c8e189",
+  "head": "ee8177eb0acb1f374d7da5f6213744d6c320730c",
   "base": "0dda644df954ea72d9e98c8db35a4ef4eb864d5d",
   "protocolCommit": "a2a28236abd2f4f91cd637333a4c75b36e625b31",
   "policy": {
@@ -14,9 +14,9 @@
   },
   "artifact": {
     "repository": "zakazaka95/keccak-proving",
-    "commit": "a002a309123a2c6bbf0b5aebccec1a3a71c8e189",
+    "commit": "ee8177eb0acb1f374d7da5f6213744d6c320730c",
     "path": "research/artifacts/parallel-full-keccak-lower.json",
-    "sha256": "7f5a7f200a30ef52520724c8d087c4cd2b5ff194bfa93277673d99bf5e0c73fd"
+    "sha256": "009de758cf27cc905044daa5215b8f5e2d985e28dc369f3a05f64d2f1f205452"
   },
   "dependencies": [
     {

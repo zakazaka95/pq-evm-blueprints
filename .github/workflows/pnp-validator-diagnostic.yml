@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pnp-blueprint-instrumented
+  group: pnp-targeted-compiler-diagnostics
   cancel-in-progress: false
 
 jobs:
@@ -24,7 +24,11 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        case: [blueprint]
+        include:
+          - case: blueprint
+            runner: run-diagnostic.py
+          - case: keccak
+            runner: run-compiler-only.py
     env:
       DIAGNOSTIC_CASE: ${{ matrix.case }}
     steps:
@@ -37,7 +41,7 @@ jobs:
           persist-credentials: false
       - name: Select the fixed public verifier pin
         id: plan
-        run: python3 helper/.pnp-diagnostics/run-diagnostic.py --case "$DIAGNOSTIC_CASE" --describe >> "$GITHUB_OUTPUT"
+        run: python3 helper/.pnp-diagnostics/${{ matrix.runner }} --case "$DIAGNOSTIC_CASE" --describe >> "$GITHUB_OUTPUT"
       - name: Read the exact reviewed PNP validator
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -47,7 +51,7 @@ jobs:
           persist-credentials: false
       - name: Diagnose compiler progress (not official proof evidence)
         run: >-
-          python3 helper/.pnp-diagnostics/run-diagnostic.py
+          python3 helper/.pnp-diagnostics/${{ matrix.runner }}
           --case "$DIAGNOSTIC_CASE"
           --protocol "$GITHUB_WORKSPACE/protocol"
           --output "$GITHUB_WORKSPACE/diagnostic-logs"
