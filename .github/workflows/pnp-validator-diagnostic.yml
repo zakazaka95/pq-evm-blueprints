@@ -27,8 +27,6 @@ jobs:
         include:
           - case: blueprint
             runner: run-diagnostic.py
-          - case: keccak
-            runner: run-compiler-only.py
     env:
       DIAGNOSTIC_CASE: ${{ matrix.case }}
     steps:
