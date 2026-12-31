@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An exact two-budget test and a single optimal order for dependent sibling CALLs in EthLib",
+  "claim": "Suppose a list of sibling calls respects a transitive precedence relation. Fix a fork from Glamsterdam, the value, request, execution overhead (extra price plus memory expansion), state charge, delivery target and peak child burn per label. Overhead covers callValueCost, the target fits the request plus stipend, and peak burn fits the target. For each occurrence, charge overhead and state, quote messageCallGas on the remaining gas with zero further overhead, require subCall to reach the target, pay the grant, enter the child, charge its execution burn and absorb its normal return.\n\nWrite t for the applicable stipend, p for overhead, s for state and u for peak burn. Let d = target minus t with saturation. An occurrence costs P = p + u - t in execution gas and Q = P + s in total. Its own reserve is d + floor(max(d-1,0)/63) + t - u. Its key is the largest own reserve among itself and all its successors in the list.\n\nSiblingCallGas.messageCallGas_sibling_order_iff proves that sorting stably by decreasing key is a legal permutation. For initial execution gas G and reservoir R, these conditions are equivalent.\n1. Some legal order succeeds with all burns at their peaks.\n2. The sorted order succeeds for every per-label burn profile bounded by the peaks and returns the exact final meter.\n3. At each occurring key k, all occurrences with key at least k have sum(P) + k <= G and sum(Q) + k <= G + R.\n\nFor actual burns, replace u in the charges by the realized burn. Write A = G - sum(P), B = G + R - sum(Q). Gas left is min(A,B), the reservoir is max(B-A,0), and spill is max(A-B,0). Baseline and grant stay R and committed gas stays zero. The same permutation works for every feasible pair (G,R).",
+  "novelty": "The inverse cap and scheduling by modified deadlines are familiar. The contribution is a proof that a single inherited reserve works simultaneously for both budgets of the pinned CALL meter, even across a transition from a funded reservoir to positive spill and when the target differs from the requested or burned gas. The proof follows the native charge, chargeState, messageCallGas, enter, child charge and absorb operations. It represents a meter by gas held and total remaining gas. A charge for state decreases only the latter. An ordinary debit decreases both, including the return of unused child gas. Subtracting net debits leaves the same required reserve in both inequalities.\n\nFor necessity, the last member of any nonempty threshold set must itself require that reserve. Otherwise a successor witnessing its inherited key would still have to follow it. For sufficiency, the cut for each head pays for every call through that head in stable order. This argument also covers ties, zero residual costs and repeated labels. The operational guarantee is uniform over smaller burns even though the clipping point of each later call may change. No priority claim is made for classical scheduling or EIP-150 arithmetic.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-150",
+      "relationship": "Supplies the all-but-one-sixty-fourth forwarding rule. The proof derives the inverse with the zero case from the pinned maxMessageCallGas definition."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8037",
+      "relationship": "The sections on transaction gas accounting, new accounts and merging a child motivate the two balances. The theorem is about the pinned Lean operations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2371",
+      "relationship": "The merged nested-call result studies repeated forwarding down a call stack. Here children return sequentially to the same parent. Only one elementary inverse-cap fact is derived locally from arithmetic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4398",
+      "relationship": "This related PR addresses one call and a retained caller reserve at payment. The present criterion must account for actual child gas coming back and for arbitrary precedence constraints across siblings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6556",
+      "relationship": "The merged trace proof prices a fixed sequence of execution charges, state charges and refills. The order here is selected and the grant depends on the current execution balance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6480",
+      "relationship": "This merged work treats transaction inclusion in a block with a budget of re-settlements. Here the native operations, delivery obligations, returned gas and two simultaneous cut bounds are different. The witness is a single stable sort."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Gas/CallGas.lean",
+      "relationship": "The library proves single-call grant and cost bounds. The argument here uses the specification module directly to carry a whole sequence through both balances."
+    }
+  ],
+  "research_direction": "Execution layer gas accounting for dependent sibling calls after Glamsterdam under EIP-150 and EIP-8037",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Evm/Gas/CallGas.lean#L131",
+        "title": "EthLib execution gas for a message call",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Imported the pinned native quote, value cost and stipend. Derived the delivery test even for a request larger than the actual target.",
+        "priority_evidence": "File in the exact EthLib tree ffee2219818fbdc0d74e95989ac0fa97f3c796eb required by the track."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Evm/Gas/StateGas.lean#L139-L323",
+        "title": "EthLib state gas meter",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Uses the existing counters and native operations for the initial frame, caller and child. The two-balance representation is private to the proof.",
+        "priority_evidence": "The pinned module in ffee2219 contains the executable definitions before this contribution."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Evm/Call/Instructions.lean#L339-L358",
+        "title": "EthLib CALL payment equation",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The order of charges is taken from the Glamsterdam CALL branch of payCall_eq. The proof works at the exposed meter operations with already priced inputs and does not import the whole machine.",
+        "priority_evidence": "The payment equation is in the pinned upstream source at ffee2219."
+      },
+      {
+        "reference": "https://ir.cwi.nl/pub/29182/Ch03.pdf#page=4",
+        "title": "Minmax criteria, section 3.1, Earliest Due Date and Least Cost Last rules",
+        "authors": [
+          "Eugene L. Lawler",
+          "Jan Karel Lenstra",
+          "David B. Shmoys"
+        ],
+        "relationship": "Classical background on modifying due dates under precedence. Here unshifted successor maxima give a common ordering for two distinct cost vectors. Input order resolves ties. The Lean proof uses a last-member argument for each threshold.",
+        "priority_evidence": "The chapter hosted by CWI presents the established EDD rule and modification for precedence in section 3.1, including equation (3.1)."
+      }
+    ],
+    "discovery_basis": "Compared the pinned pricing, payment and meter files and their local upstream gas proofs. Searched the track's submission names for sibling calls and precedence, and GitHub PRs and issues in this track and ethereum/EthLib for messageCallGas, EIP-150 and gas scheduling. Compared the closest sibling topics above and checked the modified due date literature. This search is limited to those public sources, searchable PR metadata and the pinned files. It is not an exhaustive priority search. This is formal integration of known ingredients."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sibling-call-gas-order.json",
+    "reproduce": "Run pnp check research/submissions/sibling-call-gas-order.json --lean with the track configuration, Policy v7 and the pinned Lean 4.36.0 environment. The only direct import is EthLib.Execution.Evm.Gas.CallGas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0ec9902A59b5a19132d2C4F82599868698Ccec67",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "gpt-6"
+    },
+    "contributions": "Codex, at the contributor’s request, selected and researched the problem, developed the two-balance and scheduling arguments, wrote the Lean proof and record, and ran native verification and independent finite tests. No credited proof bundle or upstream proof text was copied into the artifact."
+  },
+  "limitations": "This is a theorem about composing the pinned meter operations for normally returning siblings with fixed input profiles. It does not establish reachability, execution success, storage independence or semantic equivalence of reordered bytecode. The caller supplies an already valid order and transitive predecessor relation, including any order requirements. Memory growth, account warmth and creation charges must be fixed for the compared orders. Each child burns execution gas only. State charges occur in the parent before the grant. No child state mutations, refunds, further charges, exceptional exits or reversions are modeled. Failing a requested lower bound counts as a missed target, even if the opcode could continue. Burns are per label, so distinct occurrences need distinct labels for independent variation. The result makes no gas record or end-to-end transaction claim."
+}
