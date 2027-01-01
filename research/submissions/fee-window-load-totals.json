@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An exact test for total gas under EIP-1559 fee windows and directed load bounds",
+  "claim": "Each observed parent i has gas limit g_i at least 2, parent fee f_i, and a closed interval [l_i, h_i] for its next fee. Require 0 <= u_i <= g_i and l_i <= calculateBaseFeePerGas(g_i, u_i, f_i) <= h_i. A given nonnegative integer matrix d with zero diagonal and the directed triangle inequality constrains every pair by u_i <= u_j + d(i,j).\n\nFeeWindowLoads.calculateBaseFeePerGas_attainable_totals characterizes when the following test is exact for every finite set of distinct indices, all their data and every requested total N.\n\nFor each parent let t = floor(g/2). Compute C(p), a threshold for the first gas input reaching p, by these ordered cases.\n1. For p = 0 use 0.\n2. For p <= f use max(0, t - floor(((f + 1 - p)*8t - 1)/f)).\n3. For p = f + 1 use t + 1.\n4. For f = 0 use g + 1.\n5. Otherwise use t + 1 + floor(((p - f)*8t - 1)/f).\n\nSet A_i = C_i(l_i) and B_i = min(g_i + 1, C_i(h_i + 1)). Compute\nL_i = max_j max(0, A_j - d(j,i)) and U_i = max(0, min_j (B_j + d(i,j)) - 1).\nAccept N if A_i < B_j + d(i,j) for every ordered pair, including i = j, and sum L_i <= N <= sum U_i. For the empty input both sums are zero.\n\nThe test is exact for all such observations if and only if d(i,j) + d(j,i) > 0 whenever i and j differ. One-way zero allowances work. In the separated case a single usage profile realizes all windows and pairwise bounds with sum N exactly when the test accepts it. This includes empty windows, odd limits, zero fees, skipped prices and the minimum one-wei increase.",
+  "novelty": "The selected theorem combines an explicit inverse in the gas-used argument of the native fee calculation with an integer attainability result for arbitrary directed constraints between gas inputs. Two local thresholds per parent and quadratic many elementary comparisons suffice once the directed allowances are closed under paths. No dynamic program indexed by total gas and no evaluation over all possible individual loads is needed.\n\nThe propagated bounds are discrete directed versions of familiar Lipschitz envelopes. Both profiles satisfy all observations whenever the pairwise checks hold. To fill a gap between sums, consider the indices still below their upper profile. Tight outgoing inequalities between distinct indices give a transitive irreflexive relation on this finite set, even when a single direction has zero allowance. A terminal index can increase by one, keeping all inequalities true. Repeating attains the requested integer sum. Conversely two mutually zero allowances force equal gas inputs. A window admitting zero and one for each lets the endpoint sums contain one, but that pair can only have an even total.\n\nThe contribution is this universal exactness criterion for pinned fee observations with directed caps. No priority is claimed for the base fee rule, single-variable inequalities, difference constraints or the classical envelope construction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Fees/BaseFee.lean",
+      "relationship": "The pinned proofs give price step inequalities and an inverse in the parent fee argument. Here the unknowns are the gas inputs, coupled to each other through a directed matrix, with the total prescribed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1203",
+      "relationship": "The merged one-block result gives monotonicity, fixed points and sign criteria. Those facts alone would not show which aggregate integer totals survive constraints across observations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3701",
+      "relationship": "The merged work covers fee compounding and a one-step delta fiber. The present proof inverts a full closed window and determines all sums when gas differences are constrained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4173",
+      "relationship": "This earlier robust reconstruction quantifies over usage trajectories to bound a starting fee. Here observed parent fees are given, with existential usage and a prescribed sum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5224",
+      "relationship": "This merged interval dynamic program propagates backwards over a residual gas budget. The present test uses a closed matrix and two envelope sums independent of the size of the requested total."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6366",
+      "relationship": "The earlier proposal concerns pairwise consistency of cumulative checkpoints along a fixed trace. Here constraints are on differences of individual loads and the theorem characterizes the exact role of zero allowances for integer totals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7003",
+      "relationship": "This proposal fixes gas histories and chooses an initial-fee test suite. The unknown quantities here are gas inputs constrained by windows on the resulting fees."
+    }
+  ],
+  "research_direction": "Execution layer accounting for aggregate gas usage consistent with exact or interval EIP-1559 quotes",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Fees/BaseFee.lean#L36",
+        "title": "EthLib calculation of the base fee from the parent",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The only direct import supplies calculateBaseFeePerGas. The proof derives the exact inverse in parent gas used with all rounding and the one-wei minimum taken from this definition.",
+        "priority_evidence": "The track pins EthLib at ffee2219818fbdc0d74e95989ac0fa97f3c796eb, which includes this function."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559#specification",
+        "title": "EIP-1559, Fee market change for ETH 1.0 chain",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ],
+        "relationship": "The post-transition formula uses half the gas limit as target and a fee-change denominator of eight. This supplies the pricing rule. The observation windows and directed load allowances are analysis inputs introduced here.",
+        "priority_evidence": "The official Ethereum proposal is dated 2019-04-13 and its specification records the three price branches."
+      },
+      {
+        "reference": "https://link.springer.com/article/10.1007/s10994-022-06130-x",
+        "title": "Semi-Lipschitz functions and machine learning for discrete dynamical systems on graphs",
+        "authors": [
+          "H. Falciani",
+          "E. A. Sánchez-Pérez"
+        ],
+        "relationship": "Background on the McShane and Whitney extension formulas in directed spaces. Here separate lower and exclusive upper observations propagate in opposite directions. The proof derives the finite envelopes and the integer interpolation criterion directly in Lean.",
+        "priority_evidence": "Published on 23 March 2022 in Machine Learning. The article states the directed extension formulas before the application to graphs."
+      }
+    ],
+    "discovery_basis": "Reviewed the native definition, the pinned upstream fee proof inventory, EIP-1559 and the directed extension formulas. Searched the research branch for base fee intervals, paths, windows, replay, budgets, smoothing and load bounds. Checked GitHub in this project and ethereum/EthLib for calculateBaseFeePerGas with gas, fee with Lipschitz, gas with ramp and EIP-1559 with budget. Compared the listed PR descriptions or public claims. This is a formal integration result. The search is limited to these materials and accessible metadata and is not a comprehensive priority survey."
+  },
+  "limitations": "Parent gas limits and parent fees are fixed observations. For a known contiguous fee trace one can set the next windows to the known successor fees. General windows do not enforce any continuity between distinct observations. This result does not predict prices, choose gas limits, validate complete headers, test the London transition or prove a block can be filled with transactions of a given total. The directed allowances are external modeling assumptions, not protocol constraints.\n\nThe allowances must already satisfy the triangle inequality. Computing their closure is outside the theorem. Arithmetic is over natural numbers. The universal converse says some observations can have gaps when distinct indices force equality. Specific data can still happen to admit every total in that case. The theorem supplies an existence test and does not implement an optimized witness generator.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fee-window-load-totals.json",
+    "reproduce": "Run pnp check research/submissions/fee-window-load-totals.json --lean with the track configuration, Policy v7 and the pinned Lean 4.36.0 environment. The only direct import is EthLib.Execution.Fees.BaseFee."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0ec9902A59b5a19132d2C4F82599868698Ccec67",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "gpt-6"
+    },
+    "contributions": "At the contributor's request, OpenAI Codex selected this question, reviewed the listed sources, derived the threshold and directed attainability proofs, wrote the Lean module and submission record and ran native proof checks and independent finite enumeration. No earlier submission artifact was used as a proof dependency."
+  }
+}
