@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The sharp 212-word band for minimizing EVM memory expansion gas across capped frames",
+  "claim": "Take any finite list of distinct frame IDs. Each starts at a given whole-word memory size and may grow up to its own cap. Prescribe the sum of the final sizes. The total charge is the sum of EthLib memoryGasCost at each final byte size minus the corresponding starting price.\n\nMemoryAllocation.memoryGasCost_sharp_allocation_band proves the following equivalence for every minimum starting size F and every integer width W in words.\n\nW is at least 212 if and only if, for every feasible instance whose starting sizes are at least F, there is a globally cheapest allocation and one common level L with these properties.\n\n* Each final size is at least min(cap, L).\n* Each final size is at most max(start, L + W).\n\nThus for a fixed candidate level, each frame has at most 213 candidate word counts, even with unbounded caps. A frame whose whole admissible interval lies below the band must end at its cap. A frame whose whole interval lies above must stay at its start. The comparison is against all feasible allocations. The level is an existential witness.\n\nThe necessity works above any F. Start two frames at 256F + 22 and 256F + 233 words, allow each to grow by one and require exactly one extra word. Adding it to the smaller costs F + 4. Adding it to the larger costs F + 3. The unique optimal pair on these indices has a gap of 212 between a frame with room to grow and one that can give up a word.",
+  "novelty": "The floors in the quadratic price defeat an argument based on globally increasing marginal charges. Translating a size by 256 words raises its next price increment by exactly one gas. Within a period, the increment is either 3 or 4 in the first period's units. It is forced to be 3 before residue 22 and 4 from residue 234 on. Consequently a one-word move from a larger frame to a smaller one never increases the bill when their gap exceeds 212.\n\nMinimize the actual bill, then minimize the sum of squared word counts among all bill minimizers. Any transferable gap above 212 would strictly improve this second objective. A maximum over the frames strictly above their starting sizes converts the pairwise condition to one common level, including the empty and all-fixed cases. A translated two-frame family proves that no smaller uniform width can work.\n\nThe contribution is the exact clipped allocation criterion, including attainment, ties, arbitrary per-frame bounds and sharpness above any starting threshold. The proof does not use a convex surrogate in the final objective or assume a greedy choice is optimal. It makes no priority claim for general exchange arguments, the price formula or its monotonicity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex#L2148-L2185",
+      "relationship": "Appendix H.1 gives the expansion charge as the difference of endpoint prices and defines the linear plus rounded quadratic price. It supplies the objective for each frame."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Gas/Memory.lean",
+      "relationship": "The pinned proofs give price monotonicity, a one-word bound in a restricted size range, and the charge for one memory extension. Here every size is allowed and the sum across independent frames is optimized."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5086",
+      "relationship": "The merged work establishes monotonicity, word plateaus and superadditivity. Those compare individual prices or combining entire memories. The present question fixes a total with separate starts and caps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/686",
+      "relationship": "This merged result inverts a single memory price under a gas budget. A multi-frame minimum with a common clipped level has a different witness and an independent sharpness argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3558",
+      "relationship": "The earlier closed proposal also studies marginal price changes. The proof here uses a translation identity and two residue bounds to optimize over a family of boxes. No proof or result from that proposal is a dependency."
+    }
+  ],
+  "research_direction": "Execution layer resource accounting for EVM memory expansion under a fixed aggregate word count",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Evm/Gas/Memory.lean#L32-L39",
+        "title": "EthLib EVM memory price and expansion charge",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The only direct Lean import provides memoryGasCost. The theorem sums differences of its values at word-aligned endpoints, with no custom price in the selected statement.",
+        "priority_evidence": "The native definition is in the track's pinned EthLib commit ffee2219818fbdc0d74e95989ac0fa97f3c796eb."
+      },
+      {
+        "reference": "https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex#L2119-L2185",
+        "title": "Ethereum Yellow Paper, Appendix H.1, gas cost",
+        "authors": [
+          "Gavin Wood",
+          "Ethereum Yellow Paper contributors"
+        ],
+        "relationship": "G_memory is 3 at line 2119. Lines 2148 and 2185 give the difference and C_mem equations. The proof derives the translation, exchange and optimization bounds from the pinned implementation of this price.",
+        "priority_evidence": "The immutable Yellow Paper revision efc5f9a1f356cba376c978eedb63cb0363c2aa85 is cited in the pinned memory module."
+      }
+    ],
+    "discovery_basis": "Checked the pinned Memory and Words definitions, the upstream memory proof inventory and the Yellow Paper equations. Searched the research submission names for memory pricing, splitting, allocation, balancing, marginal changes and water filling. Searched GitHub titles and bodies in this repository and ethereum/EthLib for memoryGasCost, memory with allocation and memory with marginal. Compared the related public work recorded above. This is formal integration using standard optimization arguments. The search covered those sources and indexed metadata and does not establish worldwide priority."
+  },
+  "limitations": "The theorem is about price accounting for independently adjustable word counts. It assumes a feasible total and does not decide what workloads can be moved between frames. The cost omits call overhead, instructions, memory copying, any interaction between work and the call graph, and every expense other than memory expansion. It neither establishes bytecode equivalence nor claims that every allocation can be realized by a transaction.\n\nThe bound concerns the existence of an optimum. Other optima may have wider transferable gaps. Starts and caps are clipped separately. There is no unconditional bound on the range of all final sizes. Searching for the level, selecting the remaining counts and implementing a practical optimizer are outside the result. The shifted examples use mathematical natural sizes under the native function without a block gas limit.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bounded-memory-allocation.json",
+    "reproduce": "Run pnp check research/submissions/bounded-memory-allocation.json --lean with the track configuration, Policy v7 and the pinned Lean 4.36.0 environment. The only direct import is EthLib.Execution.Evm.Gas.Memory."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0ec9902A59b5a19132d2C4F82599868698Ccec67",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "gpt-6"
+    },
+    "contributions": "The contributor requested this work using OpenAI Codex. Codex selected the question, reviewed the listed sources, derived the translation bounds and optimality argument, wrote the Lean and submission record, and ran local native verification and finite tests. The proof was developed independently of existing submission artifacts."
+  }
+}
